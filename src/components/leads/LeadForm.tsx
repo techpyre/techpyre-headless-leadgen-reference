@@ -49,6 +49,7 @@ function TextField({ name, label, type = "text", autoComplete, placeholder, inpu
         id={id}
         name={name}
         type={type}
+        required
         autoComplete={autoComplete}
         inputMode={inputMode}
         placeholder={placeholder}
@@ -56,7 +57,7 @@ function TextField({ name, label, type = "text", autoComplete, placeholder, inpu
         onChange={(event) => onChange(name, event.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="field-input mt-1.5 placeholder:text-faint/70"
+        className="field-input mt-1.5 placeholder:text-faint"
       />
       {error ? (
         <p id={`${id}-error`} className="mt-1 text-sm text-bad">
@@ -92,7 +93,11 @@ export function LeadForm({ roiSnapshot }: { roiSnapshot: RoiSnapshot }) {
     const startedAt = performance.now();
     const validation = validateLeadForm(values);
     setErrors(validation);
-    if (Object.keys(validation).length > 0) return;
+    const firstInvalid = Object.keys(validation)[0];
+    if (firstInvalid) {
+      event.currentTarget.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
+      return;
+    }
 
     setSubmitting(true);
     setSubmitError(null);
@@ -145,7 +150,7 @@ export function LeadForm({ roiSnapshot }: { roiSnapshot: RoiSnapshot }) {
           <p className="mt-1 text-[15px] text-muted">Gratuito. Allega il tuo calcolo ROI, risposta in 2 giorni lavorativi.</p>
         </div>
         <button type="button" onClick={fillExample} className="-mr-1 -mt-1 min-h-11 shrink-0 px-1 text-sm text-muted underline underline-offset-4 hover:text-ink">
-          Dati di esempio
+          Compila esempio
         </button>
       </div>
 
@@ -155,23 +160,23 @@ export function LeadForm({ roiSnapshot }: { roiSnapshot: RoiSnapshot }) {
         <TextField name="company" label="Azienda" autoComplete="organization" values={values} errors={errors} onChange={handleChange} />
         <TextField name="email" label="Email aziendale" type="email" inputMode="email" autoComplete="email" placeholder="nome@azienda.it" values={values} errors={errors} onChange={handleChange} />
         <div className="sm:col-span-2">
-          <TextField name="vatNumber" label="Partita IVA" inputMode="numeric" autoComplete="off" placeholder="11 cifre" values={values} errors={errors} onChange={handleChange} />
+          <TextField name="vatNumber" label="Partita IVA" inputMode="numeric" autoComplete="off" placeholder="es. 00743110157" values={values} errors={errors} onChange={handleChange} />
         </div>
         <div className="sm:col-span-2">
-          <div className="flex items-start gap-3">
+          <label htmlFor={consentId} className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted">
             <input
               id={consentId}
+              name="privacyConsent"
               type="checkbox"
+              required
               checked={values.privacyConsent}
               onChange={(event) => handleChange("privacyConsent", event.target.checked)}
               aria-invalid={errors.privacyConsent ? true : undefined}
               aria-describedby={errors.privacyConsent ? `${consentId}-error` : undefined}
               className="mt-0.5 h-5 w-5 shrink-0"
             />
-            <label htmlFor={consentId} className="text-sm leading-relaxed text-muted">
-              Acconsento al trattamento dei dati per essere ricontattato. Demo: nessun invio a CRM reali.
-            </label>
-          </div>
+            <span>Acconsento al trattamento dei dati per essere ricontattato. Demo: nessun invio a CRM reali.</span>
+          </label>
           {errors.privacyConsent ? (
             <p id={`${consentId}-error`} className="mt-1 text-sm text-bad">
               {errors.privacyConsent}
@@ -179,9 +184,9 @@ export function LeadForm({ roiSnapshot }: { roiSnapshot: RoiSnapshot }) {
           ) : null}
         </div>
         <div className="sm:col-span-2">
-          <button type="submit" disabled={submitting || !ready} className="btn-primary w-full">
+          <button type="submit" disabled={submitting || !ready} aria-busy={submitting} className="btn-primary w-full">
             <Send className="h-4 w-4" aria-hidden="true" />
-            {ready ? "Invia richiesta" : "Preparazione…"}
+            {!ready ? "Preparazione…" : submitting ? "Invio in corso…" : "Richiedi studio di fattibilità"}
           </button>
           <p className="mt-2 flex items-center gap-1.5 text-xs text-faint">
             <Lock className="h-3 w-3 shrink-0" aria-hidden="true" /> Firmata HMAC e salvata nel browser prima dell&apos;invio.
@@ -213,7 +218,7 @@ export function LeadForm({ roiSnapshot }: { roiSnapshot: RoiSnapshot }) {
             </p>
           </div>
         ) : submitError ? (
-          <p className="rounded-md border border-bad/30 bg-bad/5 p-4 text-sm text-bad">{submitError}</p>
+          <p role="alert" className="rounded-md border border-bad/30 bg-bad/5 p-4 text-sm text-bad">{submitError}</p>
         ) : null}
       </div>
     </div>

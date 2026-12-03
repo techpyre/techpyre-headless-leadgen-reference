@@ -156,7 +156,7 @@ export function ChaosConsole() {
           Zero contatti persi durante i disservizi o i rallentamenti del CRM.
         </p>
         <p className="mt-0.5 text-xs text-muted leading-relaxed">
-          Se il tuo CRM è in manutenzione o rallenta mentre una campagna Ads è attiva, un sito tradizionale perde il contatto. Qui il lead viene messo in sicurezza e sincronizzato appena il CRM torna operativo. Fai un test spegnendo il CRM.
+          Se il tuo CRM è in manutenzione o rallenta mentre una campagna Ads è attiva, un sito tradizionale perde il contatto. Qui il lead viene messo in sicurezza e sincronizzato appena il CRM torna operativo. Attiva «Simula CRM offline» per testare la coda.
         </p>
 
         <div className={`mt-4 flex items-center justify-between gap-4 rounded-md border px-4 py-3 ${crmDown ? "border-bad/40 bg-bad/5" : "border-line"}`}>
@@ -176,7 +176,7 @@ export function ChaosConsole() {
             aria-describedby="chaos-desc"
             onClick={() => setCrmDown(!crmDown)}
             className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors before:absolute before:-inset-2 before:content-[''] ${
-              crmDown ? "bg-bad" : "bg-line-strong"
+              crmDown ? "bg-bad" : "bg-faint"
             }`}
           >
             <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${crmDown ? "translate-x-6" : "translate-x-1"}`} />
@@ -184,7 +184,7 @@ export function ChaosConsole() {
         </div>
 
         <button type="button" onClick={restoreAndFlush} className="btn-secondary mt-3 w-full">
-          <ListRestart className="h-4 w-4" aria-hidden="true" /> Ripristina CRM e svuota la coda
+          <ListRestart className="h-4 w-4" aria-hidden="true" /> Ripristina CRM e invia la coda
         </button>
 
         <dl className="mt-4 grid grid-cols-3 divide-x divide-line rounded-md border border-line text-center">
@@ -214,7 +214,7 @@ export function ChaosConsole() {
               Archivia consegnati
             </button>
             <button type="button" onClick={resetQueue} disabled={records.length === 0} className={`${toolButton} hover:text-bad`}>
-              Svuota
+              Azzera coda
             </button>
           </div>
         </div>
@@ -224,7 +224,7 @@ export function ChaosConsole() {
               Nessun lead in coda. Invia il form per iniziare.
             </p>
           ) : (
-            <ul className="terminal-scroll max-h-56 divide-y divide-line overflow-y-auto rounded-md border border-line">
+            <ul className="terminal-scroll max-h-56 divide-y divide-line overflow-y-auto overscroll-contain rounded-md border border-line">
               {records.map((record) => (
                 <RecordRow
                   key={record.id}
@@ -244,7 +244,9 @@ export function ChaosConsole() {
         <h4 className="text-sm font-semibold text-ink">Log del worker</h4>
         <ol
           ref={logRef}
-          className="terminal-scroll mt-2 h-48 overflow-y-auto rounded-md bg-term p-3 font-mono text-xs leading-relaxed sm:h-56"
+          tabIndex={0}
+          aria-label="Log degli eventi del worker"
+          className="terminal-scroll mt-2 h-48 overflow-y-auto overscroll-contain rounded-md bg-term p-3 font-mono text-xs leading-relaxed sm:h-56"
           aria-live="polite"
           aria-relevant="additions"
         >
@@ -263,7 +265,11 @@ export function ChaosConsole() {
             </span>
             <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden="true" />
           </summary>
-          <pre className="terminal-scroll max-h-64 overflow-auto rounded-b-md bg-term p-3 font-mono text-[11px] leading-relaxed text-term-ink">
+          <pre
+            tabIndex={0}
+            aria-label="Payload JSON salvato nell'outbox"
+            className="terminal-scroll max-h-64 overflow-auto overscroll-contain rounded-b-md bg-term p-3 font-mono text-xs leading-relaxed text-term-ink"
+          >
             {selected
               ? JSON.stringify({ status: selected.status, headers: headersPreview, body: selected.payload }, null, 2)
               : "// In attesa del primo invio del form"}

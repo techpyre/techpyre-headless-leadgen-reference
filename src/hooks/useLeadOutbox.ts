@@ -28,16 +28,15 @@ import {
   markDelivered,
   markFailed,
   markInFlight,
-  recoverInterrupted,
   redriveRecord,
   type SignedBody,
 } from "@/lib/queue";
+import { flushDueWithOutboxLock, recoverOutboxWithLock } from "@/lib/outboxLock";
 
 const WEBHOOK_URL = "/api/crm/webhook";
 const WORKER_TICK_MS = 250;
 const MAX_LOG_ENTRIES = 200;
 const OUTBOX_CHANNEL_NAME = "kinetix-outbox-sync";
-const OUTBOX_LOCK_NAME = "kinetix-outbox-worker";
 
 export interface EnqueueResult {
   record: QueueRecord;
@@ -133,9 +132,12 @@ export function useLeadOutbox(): LeadOutbox {
       const runEpoch = epochRef.current;
       inFlightRef.current.add(record.id);
       try {
-        const signed = await signBody(record.body);
+        const store = storeRef.current;
+        const fresh = store ? await store.get(record.id) : record;
+        if (runEpoch !== epochRef.current || !fresh || !isDue(fresh, Date.now())) return;
+        const signed = await signBody(fresh.body);
         if (runEpoch !== epochRef.current) return;
-        const inFlight = markInFlight(record, signed, Date.now());
+        const inFlight = markInFlight(fresh, signed, Date.now());
         await persist(inFlight, runEpoch);
         if (runEpoch !== epochRef.current) return;
         log(
@@ -204,26 +206,15 @@ export function useLeadOutbox(): LeadOutbox {
   );
 
   const processDue = useCallback(() => {
-    const runFlush = () => {
-      const now = Date.now();
-      for (const record of recordsRef.current.values()) {
-        if (isDue(record, now) && !inFlightRef.current.has(record.id)) {
-          void deliver(record);
-        }
-      }
-    };
-
-    const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
-    if (locks?.request) {
-      void locks
-        .request(OUTBOX_LOCK_NAME, { ifAvailable: true }, async (lock) => {
-          if (lock) runFlush();
-        })
-        .catch(() => runFlush());
-      return;
-    }
-    runFlush();
-  }, [deliver]);
+    void flushDueWithOutboxLock({
+      locks: typeof navigator !== "undefined" ? navigator.locks : undefined,
+      getRecords: () => recordsRef.current.values(),
+      inFlight: inFlightRef.current,
+      deliver,
+    }).catch((error) => {
+      log("error", `Flush coda fallito: ${error instanceof Error ? error.message : "sconosciuto"}`);
+    });
+  }, [deliver, log]);
 
   useEffect(() => {
     let cancelled = false;
@@ -251,17 +242,20 @@ export function useLeadOutbox(): LeadOutbox {
 
     void (async () => {
       const store = await createLeadQueueStore();
-      if (cancelled) return;
+      if (cancelled) {
+        store.close?.();
+        return;
+      }
       storeRef.current = store;
-      const now = Date.now();
-      const stored = await store.getAll();
+      const { records: stored } = await recoverOutboxWithLock({
+        locks: typeof navigator !== "undefined" ? navigator.locks : undefined,
+        store,
+        now: Date.now(),
+      });
       if (cancelled) return;
       for (const record of stored) {
-        const recovered = recoverInterrupted(record, now);
-        recordsRef.current.set(recovered.id, recovered);
-        if (recovered !== record) await store.put(recovered);
+        recordsRef.current.set(record.id, record);
       }
-      if (cancelled) return;
       publish();
       setBackend(store.backend);
       setReady(true);
@@ -281,6 +275,8 @@ export function useLeadOutbox(): LeadOutbox {
       cancelled = true;
       channel?.close();
       if (channelRef.current === channel) channelRef.current = null;
+      storeRef.current?.close?.();
+      storeRef.current = null;
     };
   }, [log, publish]);
 

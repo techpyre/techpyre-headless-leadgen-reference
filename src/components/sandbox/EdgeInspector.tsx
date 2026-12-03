@@ -6,7 +6,6 @@ import { useSandbox } from "@/components/sandbox/SandboxProvider";
 import { useTelemetry } from "@/hooks/useTelemetry";
 import { formatBytes, formatMs } from "@/lib/format";
 import { TECHPYRE } from "@/data/kinetix";
-import type { EdgeConnectionState } from "@/types/telemetry";
 import { GithubMark } from "@/components/ui/GithubMark";
 
 interface MetricProps {
@@ -20,7 +19,7 @@ function Metric({ label, value, hint }: MetricProps) {
     <div className="min-w-0">
       <dt className="text-xs text-term-muted">{label}</dt>
       <dd className="mt-0.5 truncate font-mono text-sm tabular-nums text-term-ink">{value}</dd>
-      <dd className="mt-0.5 text-[11px] leading-snug text-term-muted/80">{hint}</dd>
+      <dd className="mt-0.5 text-xs leading-snug text-term-muted">{hint}</dd>
     </div>
   );
 }
@@ -35,7 +34,7 @@ export function EdgeInspector() {
   const { crmDown, records } = useSandbox();
   const [expanded, setExpanded] = useState(false);
 
-  const connection: EdgeConnectionState = crmDown ? "CRM DOWN SIMULATION" : "ONLINE";
+  const connectionLabel = crmDown ? "CRM offline (simulato)" : "CRM online";
   const waiting = records.filter((r) => r.status === "PENDING" || r.status === "QUEUED_FOR_RETRY" || r.status === "IN_FLIGHT").length;
   const dead = records.filter((r) => r.status === "DEAD_LETTER").length;
   const documentSize =
@@ -46,7 +45,7 @@ export function EdgeInspector() {
   return (
     <div className="bg-term text-term-ink" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="mx-auto flex min-h-11 max-w-6xl items-center gap-3 px-4 text-xs sm:px-6">
-        <a href={TECHPYRE.url} className="flex shrink-0 items-center gap-2 font-medium text-term-ink" aria-label="TechPYRE — sito ufficiale">
+        <a href={TECHPYRE.url} className="flex shrink-0 items-center gap-2 font-medium text-term-ink" aria-label="Edge Inspector — sito ufficiale TechPYRE">
           <span className="grid h-5 w-5 place-items-center rounded-sm bg-term-ink text-[10px] font-bold text-term">tP</span>
           <span className="hidden sm:inline">Edge Inspector</span>
         </a>
@@ -55,7 +54,7 @@ export function EdgeInspector() {
           <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full animate-pulse-dot ${crmDown ? "bg-red-400" : "bg-green-400"}`} aria-hidden="true" />
           <span className="truncate font-mono">
             <span className="sr-only">Edge → CRM: </span>
-            {crmDown ? <span className="text-red-300">{connection}</span> : <span>CRM {connection.toLowerCase()}</span>}
+            {crmDown ? <span className="text-red-300">{connectionLabel}</span> : <span>{connectionLabel}</span>}
           </span>
         </p>
 
@@ -83,16 +82,16 @@ export function EdgeInspector() {
       <div id="edge-telemetry" hidden={!expanded} className="border-t border-term-line">
         <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
-            <Metric label="Idratazione client" value={formatMs(telemetry.hydrationMs)} hint="Reattività immediata ai click · performance.now()" />
-            <Metric label="TTFB reale" value={formatMs(telemetry.ttfbMs)} hint="Zero attesa prima risposta · NavTiming" />
-            <Metric label="LCP reale" value={formatMs(telemetry.lcpMs)} hint="Contenuto visibile istantaneo · PerformanceObserver" />
-            <Metric label="Documento HTML" value={documentSize} hint="Ultra-leggero su mobile · transferSize" />
+            <Metric label="Idratazione client" value={formatMs(telemetry.hydrationMs)} hint="Tempo di attivazione UI · performance.now()" />
+            <Metric label="TTFB reale" value={formatMs(telemetry.ttfbMs)} hint="Primo byte dal server · Navigation Timing" />
+            <Metric label="LCP reale" value={formatMs(telemetry.lcpMs)} hint="Elemento principale visibile · PerformanceObserver" />
+            <Metric label="Documento HTML" value={documentSize} hint="Peso HTML trasferito · transferSize" />
             <Metric label="Stadio 1: Coda locale" value={`${waiting} in coda · ${dead} DLQ`} hint="Outbox IndexedDB su disconnessione client" />
-            <Metric label="Stadio 2: Edge → CRM" value={connection} hint="Coda server-side (simulata in sandbox locale)" />
+            <Metric label="Stadio 2: Edge → CRM" value={connectionLabel} hint="Coda server-side (simulata in sandbox locale)" />
           </dl>
 
           <div className="mt-3.5 rounded bg-term-line/20 p-2.5 text-[11px] leading-relaxed text-term-muted">
-            <span className="font-semibold text-term-ink">Nota architetturale disaccoppiamento:</span> in produzione il flusso opera a doppio stadio: <strong>Stadio 1 (Client → Edge)</strong> tramite Outbox su IndexedDB per tolleranza alla perdita di rete del dispositivo; <strong>Stadio 2 (Edge → CRM)</strong> tramite coda persistente server-side (Cloudflare Queues / Redis) con retry e DLQ asincroni indipendenti dal browser. In questa sandbox dimostrativa, entrambi gli stadi sono eseguiti nel browser per permettere l&apos;ispezione interattiva in tempo reale senza mutare code cloud.
+            <span className="font-semibold text-term-ink">Nota architetturale sul disaccoppiamento:</span> in produzione il flusso opera a doppio stadio: <strong>Stadio 1 (Client → Edge)</strong> tramite Outbox su IndexedDB per tolleranza alla perdita di rete del dispositivo; <strong>Stadio 2 (Edge → CRM)</strong> tramite coda persistente server-side (Cloudflare Queues / Redis) con retry e DLQ asincroni indipendenti dal browser. In questa sandbox dimostrativa, entrambi gli stadi sono eseguiti nel browser per permettere l&apos;ispezione interattiva in tempo reale senza mutare code cloud.
           </div>
 
           <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-term-muted">

@@ -76,6 +76,7 @@ export interface LeadQueueStore {
   getAll(): Promise<QueueRecord[]>;
   delete(id: string): Promise<void>;
   clear(): Promise<void>;
+  close?(): void;
 }
 
 export interface BackoffPolicy {

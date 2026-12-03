@@ -81,7 +81,7 @@ function StackAssumptions({
   );
 }
 
-const BAR_COLORS: Record<StackId, string> = { legacy: "#b7bdc5", edge: "#121519" };
+const BAR_COLORS: Record<StackId, string> = { legacy: "#737c8a", edge: "#121519" };
 
 function BarChart({ legacy, edge }: { legacy: StackOutcome; edge: StackOutcome }) {
   const rows = [
@@ -210,16 +210,16 @@ export function BenchmarkSimulator({ variant = "full" }: { variant?: "compact" |
           </div>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
             <span className="inline-flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: BAR_COLORS.legacy }} /> {input.legacy.label}
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: BAR_COLORS.legacy }} /> {input.legacy.label}
             </span>
             <span className="inline-flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: BAR_COLORS.edge }} /> {input.edge.label}
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: BAR_COLORS.edge }} /> {input.edge.label}
             </span>
           </div>
 
           {!full ? (
             <div className="mt-4 rounded-md bg-panel p-3 text-xs leading-relaxed text-muted border border-line">
-              <span className="font-semibold text-ink">Nota metodologica del calcolo:</span> modello basato sulla differenza di drop-off mobile tra LCP a {input.legacy.lcpSeconds}s (Legacy CMS, {Math.round(input.legacy.abandonmentRate * 100)}% abbandono) e LCP a {input.edge.lcpSeconds}s (Edge, {(input.edge.abandonmentRate * 100).toFixed(1)}% abbandono), sommata al {Math.round(input.legacy.leadLossRate * 100)}% di mancata consegna form per timeout/errori sincroni verso il CRM (azzerati dall&apos;Outbox Edge).
+              <span className="font-semibold text-ink">Nota metodologica del calcolo:</span> modello basato sulla differenza di abbandono mobile tra LCP a {formatNumber(input.legacy.lcpSeconds, 1)} s (Legacy CMS, {formatPercent(input.legacy.abandonmentRate, 0)} abbandono) e LCP a {formatNumber(input.edge.lcpSeconds, 1)} s (Edge, {formatPercent(input.edge.abandonmentRate, 1)} abbandono), sommata al {formatPercent(input.legacy.leadLossRate, 0)} di mancata consegna form per timeout/errori sincroni verso il CRM (azzerati dall&apos;Outbox Edge).
             </div>
           ) : null}
 
@@ -253,9 +253,9 @@ export function BenchmarkSimulator({ variant = "full" }: { variant?: "compact" |
           </details>
 
           <section aria-labelledby="bench-results" className="rounded-lg border border-line p-4 sm:p-6">
-            <h3 id="bench-results" className="text-[15px] font-semibold text-ink">
+            <h2 id="bench-results" className="text-[15px] font-semibold text-ink">
               Risultati mensili
-            </h3>
+            </h2>
             <table className="mt-3 w-full text-left text-sm">
               <caption className="sr-only">Risultati mensili per stack</caption>
               <thead className="text-faint">
@@ -284,9 +284,9 @@ export function BenchmarkSimulator({ variant = "full" }: { variant?: "compact" |
           </section>
 
           <section aria-labelledby="bench-formulas" className="rounded-lg border border-line p-4 sm:p-6">
-            <h3 id="bench-formulas" className="text-[15px] font-semibold text-ink">
+            <h2 id="bench-formulas" className="text-[15px] font-semibold text-ink">
               Formule
-            </h3>
+            </h2>
             <div className="mt-3 space-y-2 break-words font-mono text-xs leading-relaxed text-muted">
               <p className="text-ink">Lead = click × (1 − abbandono) × conversione form × tasso di consegna</p>
               <p>
@@ -312,9 +312,9 @@ export function BenchmarkSimulator({ variant = "full" }: { variant?: "compact" |
           </section>
 
           <section aria-labelledby="bench-sources" className="rounded-lg border border-line p-4 sm:p-6">
-            <h3 id="bench-sources" className="text-[15px] font-semibold text-ink">
+            <h2 id="bench-sources" className="text-[15px] font-semibold text-ink">
               Fonti e limiti
-            </h3>
+            </h2>
             <ul className="mt-3 space-y-3 text-sm leading-relaxed text-muted">
               {BENCHMARK_SOURCES.map((source) => (
                 <li key={source.title}>

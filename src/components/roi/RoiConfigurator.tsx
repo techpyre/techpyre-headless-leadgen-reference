@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { RoiInput, RoiResult, SectorId, ShiftCount } from "@/types/roi";
 import { ROI_INPUT_LIMITS, SECTOR_PROFILES, SHIFT_OPTIONS } from "@/data/roi";
@@ -75,12 +75,20 @@ function NumericField({ label, value, min, max, step, unit, hint, onChange }: Nu
 
 function choiceClass(selected: boolean) {
   return `min-h-11 rounded-md border px-3 py-2.5 text-left transition-colors ${
-    selected ? "border-ink bg-ink text-white" : "border-line-strong bg-paper text-ink hover:border-ink"
+    selected ? "border-ink bg-ink text-white" : "border-control-border bg-paper text-ink hover:border-ink"
   }`;
 }
 
 export function RoiConfigurator({ input, result, onChange }: RoiConfiguratorProps) {
   const [step, setStep] = useState<Step>(1);
+  const stepPanelRef = useRef<HTMLDivElement>(null);
+  const focusPanelOnStepChangeRef = useRef(false);
+
+  useEffect(() => {
+    if (!focusPanelOnStepChangeRef.current) return;
+    focusPanelOnStepChangeRef.current = false;
+    stepPanelRef.current?.focus({ preventScroll: true });
+  }, [step]);
   const update = <K extends keyof RoiInput>(key: K, value: RoiInput[K]) => onChange({ ...input, [key]: value });
   const sector = SECTOR_PROFILES.find((item) => item.id === input.sector) ?? SECTOR_PROFILES[0];
   const months = (value: number | null) => (value === null ? "n.d." : `${formatNumber(value, 1)} mesi`);
@@ -109,7 +117,10 @@ export function RoiConfigurator({ input, result, onChange }: RoiConfiguratorProp
                   active ? "border-accent font-semibold text-ink" : "border-transparent text-faint hover:text-ink"
                 }`}
               >
-                <span className={`tabular-nums ${done ? "text-ok" : ""}`}>{id}</span>
+                <span className={`tabular-nums ${done ? "text-ok" : ""}`}>
+                  {id}
+                  {done ? <span className="sr-only"> (completato)</span> : null}
+                </span>
                 <span className="truncate">{label}</span>
               </button>
             </li>
@@ -117,7 +128,7 @@ export function RoiConfigurator({ input, result, onChange }: RoiConfiguratorProp
         })}
       </ol>
 
-      <div className="px-4 py-5 sm:px-6">
+      <div ref={stepPanelRef} tabIndex={-1} className="px-4 py-5 focus:outline-none sm:px-6">
         {step === 1 ? (
           <div className="space-y-6">
             <fieldset>
@@ -265,7 +276,10 @@ export function RoiConfigurator({ input, result, onChange }: RoiConfiguratorProp
       <div className="flex items-center gap-3 border-t border-line px-4 py-3 sm:px-6">
         <button
           type="button"
-          onClick={() => setStep((current) => (current > 1 ? ((current - 1) as Step) : current))}
+          onClick={() => {
+            focusPanelOnStepChangeRef.current = true;
+            setStep((current) => (current > 1 ? ((current - 1) as Step) : current));
+          }}
           disabled={step === 1}
           className="btn-secondary px-3"
           aria-label="Indietro"
@@ -280,7 +294,10 @@ export function RoiConfigurator({ input, result, onChange }: RoiConfiguratorProp
         {step < 3 ? (
           <button
             type="button"
-            onClick={() => setStep((current) => (current < 3 ? ((current + 1) as Step) : current))}
+            onClick={() => {
+              focusPanelOnStepChangeRef.current = true;
+              setStep((current) => (current < 3 ? ((current + 1) as Step) : current));
+            }}
             className="btn-primary"
           >
             Avanti <ChevronRight className="h-4 w-4" aria-hidden="true" />

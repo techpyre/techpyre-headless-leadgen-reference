@@ -82,6 +82,10 @@ class IndexedDbLeadQueueStore implements LeadQueueStore {
   async clear(): Promise<void> {
     await this.run("readwrite", (store) => store.clear());
   }
+
+  close(): void {
+    this.db.close();
+  }
 }
 
 export class MemoryLeadQueueStore implements LeadQueueStore {

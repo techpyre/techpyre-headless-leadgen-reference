@@ -35,7 +35,7 @@ export const SECTOR_PROFILES: readonly SectorProfile[] = [
   },
   {
     id: "sheet-metal",
-    label: "Lavorazione Lamiera",
+    label: "Lavorazione lamiera",
     application: "Saldatura di carpenteria leggera e verifica dimensionale di pieghe e forature.",
     scrapReduction: 0.6,
     inspectorsPerShift: 1.5,

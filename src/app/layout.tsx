@@ -79,10 +79,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="it" className={`${inter.variable} ${jetbrains.variable}`}>
       <body className="bg-paper font-sans text-ink antialiased">
+        <a
+          href="#contenuto"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-paper"
+        >
+          Vai al contenuto
+        </a>
         <SandboxProvider>
           <EdgeInspector />
           <SiteHeader />
-          <main>{children}</main>
+          <main id="contenuto" tabIndex={-1} className="focus:outline-none">
+            {children}
+          </main>
           <Footer />
         </SandboxProvider>
       </body>

@@ -38,7 +38,7 @@ export const X400_SPECS: readonly TechnicalSpec[] = [
   { group: "Integrazione", parameter: "Bus di campo", value: "PROFINET, EtherNet/IP, OPC UA" },
   { group: "Integrazione", parameter: "Dati di processo", value: "MQTT / REST verso MES ed ERP", note: "Interconnessione 4.0" },
   { group: "Sicurezza", parameter: "Protezione", value: "Cabina classe laser 1, PLd cat. 3", note: "EN ISO 13849-1" },
-  { group: "Ingombri", parameter: "Footprint cella", value: "3,2 × 2,8 m", note: "Altezza 2,6 m" },
+  { group: "Ingombri", parameter: "Ingombro a terra", value: "3,2 × 2,8 m", note: "Altezza 2,6 m" },
 ] as const;
 
 export const APPLICATIONS: readonly ApplicationCase[] = [
@@ -66,7 +66,7 @@ export const SECTORS_SERVED: readonly SectorServed[] = [
   { name: "Automotive", parts: "Staffe, traverse, componenti BIW, supporti batteria", standard: "IATF 16949" },
   { name: "Packaging", parts: "Chiusure, saldature termiche, marcature di lotto", standard: "ISO 9001" },
   { name: "Aerospazio", parts: "Condotti in titanio, staffe in Inconel, carter", standard: "EN 9100" },
-  { name: "Lavorazione Lamiera", parts: "Carpenteria leggera, quadri elettrici, armadi", standard: "EN 1090" },
+  { name: "Lavorazione lamiera", parts: "Carpenteria leggera, quadri elettrici, armadi", standard: "EN 1090" },
 ] as const;
 
 export const ARCHITECTURE_COMPARISON: readonly ArchitectureComparisonRow[] = [

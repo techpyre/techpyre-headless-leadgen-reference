@@ -131,13 +131,22 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 export function isLeadPayload(value: unknown): value is LeadPayload {
   if (!isRecord(value)) return false;
   const { idempotencyKey, submittedAt, source, contact, consent } = value;
-  if (typeof idempotencyKey !== "string" || idempotencyKey.trim().length < 8) return false;
+  if (typeof idempotencyKey !== "string" || idempotencyKey.trim().length < 8 || idempotencyKey.length > 128) return false;
   if (typeof submittedAt !== "string" || Number.isNaN(Date.parse(submittedAt))) return false;
   if (source !== "kinetix-x400-feasibility-form") return false;
   if (!isRecord(contact) || !isRecord(consent) || consent.privacy !== true) return false;
 
   const fields = ["fullName", "role", "company", "email", "vatNumber"] as const;
   if (!fields.every((field) => typeof contact[field] === "string")) return false;
+  if (
+    (contact.fullName as string).length > 200 ||
+    (contact.role as string).length > 200 ||
+    (contact.company as string).length > 200 ||
+    (contact.email as string).length > 254 ||
+    (contact.vatNumber as string).length > 32
+  ) {
+    return false;
+  }
 
   const errors = validateLeadForm({
     fullName: contact.fullName as string,

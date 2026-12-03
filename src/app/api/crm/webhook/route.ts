@@ -29,6 +29,7 @@ interface StoredLead {
 }
 
 const MAX_STORED_KEYS = 5_000;
+const MAX_BODY_CHARS = 32_768;
 const processedLeads = new Map<string, StoredLead>();
 
 function remember(key: string, lead: StoredLead): void {
@@ -52,6 +53,9 @@ export async function POST(request: Request) {
   }
 
   const rawBody = await request.text();
+  if (rawBody.length > MAX_BODY_CHARS) {
+    return failure(413, "INVALID_PAYLOAD", "Payload oltre il limite di 32 KB.");
+  }
   const signature = request.headers.get(SIGNATURE_HEADER) ?? "";
   const timestamp = Number(request.headers.get(TIMESTAMP_HEADER));
 

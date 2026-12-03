@@ -136,24 +136,27 @@ export function SpecsTable() {
   }, {});
   return (
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
-      {Object.entries(groups).map(([group, specs]) => (
-        <section key={group} aria-labelledby={`spec-${group}`}>
-          <h3 id={`spec-${group}`} className="border-b border-line-strong pb-2 text-sm font-semibold text-ink">
-            {group}
-          </h3>
-          <dl className="divide-y divide-line">
-            {specs.map((spec) => (
-              <div key={spec.parameter} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
-                <dt className="text-sm text-muted">{spec.parameter}</dt>
-                <dd className="text-[15px] text-ink">
-                  <span className="tabular-nums">{spec.value}</span>
-                  {spec.note ? <span className="block text-sm text-faint">{spec.note}</span> : null}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
+      {Object.entries(groups).map(([group, specs]) => {
+        const headingId = `spec-${group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        return (
+          <section key={group} aria-labelledby={headingId}>
+            <h3 id={headingId} className="border-b border-line-strong pb-2 text-sm font-semibold text-ink">
+              {group}
+            </h3>
+            <dl className="divide-y divide-line">
+              {specs.map((spec) => (
+                <div key={spec.parameter} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
+                  <dt className="text-sm text-muted">{spec.parameter}</dt>
+                  <dd className="text-[15px] text-ink">
+                    <span className="tabular-nums">{spec.value}</span>
+                    {spec.note ? <span className="block text-sm text-faint">{spec.note}</span> : null}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        );
+      })}
     </div>
   );
 }

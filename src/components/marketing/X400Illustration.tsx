@@ -34,7 +34,7 @@ export function X400Illustration() {
 
       {/* Cabina laser classe 1 */}
       <rect x="20" y="20" width="440" height="300" rx="10" fill="none" stroke="#263241" strokeDasharray="6 6" />
-      <text x="32" y="40" fill="#6B7A8A" fontFamily="monospace" fontSize="10">
+      <text x="32" y="40" fill="#94A3B3" fontFamily="monospace" fontSize="10">
         CABINA LASER CLASSE 1 · PLd cat. 3
       </text>
 
